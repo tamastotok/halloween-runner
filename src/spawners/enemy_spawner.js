@@ -66,6 +66,10 @@ export function createEnemySpawner(scene, models) {
       const obj = activeObjects[i];
 
       obj.position.x -= speed * delta;
+      obj.position.y = enemies.startY +
+        Math.abs(Math.sin(obj.position.x * 2)) * 0.025;
+
+      obj.rotation.z = Math.sin(obj.position.x * 2) * 0.04;
 
       // Hitbox frissítése
       obj.userData.hitbox.setFromObject(obj);

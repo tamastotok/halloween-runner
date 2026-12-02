@@ -73,13 +73,13 @@ export const CONFIG = {
     },
   },
 
-  // Cukorka beállítások - item_spawner.js
+    // Cukorka beállítások
   treats: {
     spawnX: 25,
     despawnX: -15,
-    startY: 0.25, // Kicsit magasabbra tesszük, mint az ellenségeket!
+    startY: 0.25,
     interval: {
-      min: 0.8, // Sűrűbben jönnek, mint a szörnyek
+      min: 0.8,
       max: 1.5,
     },
     models: {
@@ -87,5 +87,17 @@ export const CONFIG = {
       treat2: { rotationY: 0, scale: 1.0 },
       treat3: { rotationY: 0, scale: 1.0 },
     },
+  },
+
+  // Pajzs beállítások - shield.js
+  shield: {
+    spawnX: 25,
+    despawnX: -15,
+    startY: -0.35,
+    interval: {
+      min: 20,
+      max: 30,
+    },
+    color: 0xaa44ff,
   },
 };

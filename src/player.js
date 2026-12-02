@@ -1,4 +1,6 @@
 import { CONFIG } from './config.js'; // Vagy az elérés, ahová tetted
+import * as THREE from 'three';
+
 
 export function createPlayer(scene, witchModel) {
   const { player, lanes } = CONFIG;
@@ -15,6 +17,7 @@ export function createPlayer(scene, witchModel) {
   // Belső állapot (Ezeket kell majd módosítani a billentyűzet alapján)
   let currentLaneIndex = CONFIG.player.defaultLaneIndex;
   let baseY = CONFIG.player.startY;
+  let canMove = true;
 
   // Sidescroller kezdő pozíció beállítása a CONFIG alapján
   mesh.position.set(
@@ -28,16 +31,40 @@ export function createPlayer(scene, witchModel) {
 
   scene.add(mesh);
 
+  const hitbox = new THREE.Box3().setFromObject(mesh);
+
+  window.addEventListener("keydown", (event) => {
+        if (!canMove) {
+        return;
+    }
+    if (event.key === "ArrowUp" && currentLaneIndex > 0) {
+        currentLaneIndex--;
+    }
+
+    if (event.key === "ArrowDown" && currentLaneIndex < 2) {
+        currentLaneIndex++;
+    }
+
+    mesh.position.z = lanes[currentLaneIndex];
+});
+
   // Update
   function update(delta, elapsedTime) {
     // Egy alap lebegés animáció
     mesh.position.y = baseY + Math.sin(elapsedTime * 2.5) * 0.2;
 
     // Hitbox frissítés (THREE.Box3) és oldalirányú mozgás
+    hitbox.setFromObject(mesh);
+  }
+
+  function disableMovement() {
+    canMove = false;
   }
 
   return {
     mesh,
     update,
+    hitbox,
+    disableMovement,
   };
 }

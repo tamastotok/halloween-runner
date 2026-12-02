@@ -13,6 +13,7 @@ export async function loadGameAssets() {
     tile2: '/assets/models/environment/tile_02.glb',
     tile3: '/assets/models/environment/tile_03.glb',
     fence: '/assets/models/environment/fence.glb',
+    cat: '/assets/models/environment/cat.glb',
 
     // Ellenségek
     mummy: '/assets/models/enemies/mummy.glb',
