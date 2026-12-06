@@ -1,7 +1,6 @@
 import { CONFIG } from './config.js'; // Vagy az elérés, ahová tetted
 import * as THREE from 'three';
 
-
 export function createPlayer(scene, witchModel) {
   const { player, lanes } = CONFIG;
   // Modell klónozása és beállítása
@@ -33,20 +32,29 @@ export function createPlayer(scene, witchModel) {
 
   const hitbox = new THREE.Box3().setFromObject(mesh);
 
-  window.addEventListener("keydown", (event) => {
-        if (!canMove) {
-        return;
-    }
-    if (event.key === "ArrowUp" && currentLaneIndex > 0) {
-        currentLaneIndex--;
+  window.addEventListener('keydown', (event) => {
+    if (!canMove) {
+      return;
     }
 
-    if (event.key === "ArrowDown" && currentLaneIndex < 2) {
-        currentLaneIndex++;
+    const key = event.key;
+
+    if (
+      (key === 'ArrowUp' || key === 'w' || key === 'W') &&
+      currentLaneIndex > 0
+    ) {
+      currentLaneIndex--;
+    }
+
+    if (
+      (key === 'ArrowDown' || key === 's' || key === 'S') &&
+      currentLaneIndex < lanes.length - 1
+    ) {
+      currentLaneIndex++;
     }
 
     mesh.position.z = lanes[currentLaneIndex];
-});
+  });
 
   // Update
   function update(delta, elapsedTime) {
