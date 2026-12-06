@@ -13,13 +13,13 @@ export const CONFIG = {
       farPlane: 1000,
     },
     position: { x: 0, y: 3, z: 12 },
-    lookAt: { x: 0, y: -1, z: 4 },
+    lookAt: { x: 0, y: 1, z: 4 },
   },
   defaultGameSettings: {
     startLives: 3,
     startSpeed: 5.0,
-    maxSpeed: 18.0,
-    acceleration: 0.1,
+    maxSpeed: 20.0,
+    acceleration: 0.2,
   },
 
   // A 3 sáv pontos mélységi (Z) koordinátája: [hátsó, középső, első]
@@ -73,7 +73,7 @@ export const CONFIG = {
     },
   },
 
-    // Cukorka beállítások
+  // Cukorka beállítások
   treats: {
     spawnX: 25,
     despawnX: -15,
@@ -99,5 +99,30 @@ export const CONFIG = {
       max: 30,
     },
     color: 0xaa44ff,
+  },
+
+  // Háttér
+  sky: {
+    moon: {
+      radius: 4.5,
+      position: { x: 11, y: 8.5, z: -28 },
+      color: 0xf4e8c1,
+      emissive: 0xd9c282,
+      emissiveIntensity: 0.35,
+      floatSpeed: 0.8,
+      floatAmplitude: 0.35,
+      angryColor: 0xb3121b,
+      angryEmissive: 0x6e0a10,
+    },
+    stars: {
+      count: 600,
+      size: 0.35,
+      spreadX: 120,
+      minY: 1,
+      maxY: 40,
+      minZ: -55,
+      maxZ: -32,
+      parallaxSpeed: 0.4,
+    },
   },
 };
