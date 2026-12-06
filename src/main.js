@@ -8,10 +8,11 @@ import { createTreatSpawner } from './spawners/treat_spawner.js';
 import { createHUD } from './hud.js';
 import { createShield } from './shield.js';
 import { createSky } from './sky.js';
+import { createGroundMist } from './mist.js';
 
 async function initGame() {
   const { mainScene, cam, defaultGameSettings } = CONFIG;
-  // 1. Scene, Kamera, Renderer
+  // Scene, Kamera, Renderer
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(mainScene.bgColor);
   scene.fog = new THREE.FogExp2(mainScene.fogColor, mainScene.fogDensity);
@@ -47,6 +48,7 @@ async function initGame() {
   const enemySpawner = createEnemySpawner(scene, models);
   const treatSpawner = createTreatSpawner(scene, models);
   const sky = createSky(scene);
+  const groundMist = createGroundMist(scene);
 
   //HUD Létrehozása
   const hud = createHUD();
@@ -137,6 +139,8 @@ async function initGame() {
         (gameState.speed - defaultGameSettings.startSpeed) /
         (defaultGameSettings.maxSpeed - defaultGameSettings.startSpeed);
       sky.update(delta, elapsedTime, speedRatio);
+
+      groundMist.update(delta, elapsedTime, speedRatio);
 
       // --- TESZTELÉSHEZ ---
       // Minden 100. frame-en kap egy cukorkát:

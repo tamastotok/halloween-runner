@@ -27,10 +27,10 @@ export const CONFIG = {
 
   // Alap játékos beállítások
   player: {
-    startX: 0, // Mennyire legyen balra a képernyőn
-    startY: 0, // Alap magasság (lebegés)
-    defaultLaneIndex: 1, // lanes indexe, 1 = Középső sáv, (index 0, 1, 2)
-    rotationY: Math.PI / 3, // Merre nézzen a modell
+    startX: 0, // pozíció az x tengelyen (0 = képernyő közepe)
+    startY: 0, // alap magasság (lebegés)
+    defaultLaneIndex: 1, // sáv indexe, 1 = középső sáv, (index 0, 1, 2)
+    rotationY: Math.PI / 3, // merre nézzen a modell
     scale: 1.0,
   },
 
@@ -55,16 +55,33 @@ export const CONFIG = {
       overlap: 0.9,
       spawnOffset: { x: -32, y: -1, z: 10 },
     },
+    mist: {
+      minCount: 16, // min ködfoltok száma
+      maxCount: 55, // max ködfoltok száma
+      minX: -24, // kiúszási pozíció a bal oldalon
+      maxX: 28, // beúszási pozíció a jobb oldalon
+      minZ: 0.5, // sáv eleje
+      maxZ: 9.5, // sáv vége
+      baseY: -0.8, // talaj feletti pozíció
+      minSize: 5.5, // legkisebb ködfolt átmérője
+      maxSize: 10.5, // legnagyobb ködfolt átmérője
+      scaleGrowth: 0.35, // max sebességnél 35%-kal nagyobb foltok
+      calmColor: 0x8e7cc3, // alapszín
+      angryColor: 0xa63a50, // szín max sebességnél
+      minOpacity: 0.12, // alap sűrűség
+      maxOpacity: 0.28, // max sűrűség
+      speedFactor: 0.8, // sebesség
+    },
   },
 
-  // Ellenség beállítások - enemy_spawner.js
+  // Ellenség beállítások
   enemies: {
-    spawnX: 25, // Hol jelenjen meg a képernyőn kívül jobbra
-    despawnX: -15, // Hol tűnjön el balra
-    startY: -0.35, // Alap magasság (a csempéhez igazítva)
+    spawnX: 25, // beúszás a jobb oldalon
+    despawnX: -15, // kiúszás bal oldalon
+    startY: -0.35, // alap magasság (a csempéhez igazítva)
     interval: {
-      min: 1.5, // Minimum idő másodpercben két akadály között
-      max: 3.0, // Maximum idő
+      min: 1.5, // min idő másodpercben két akadály között
+      max: 3.0, // max idő
     },
     models: {
       mummy: { rotationY: -Math.PI / 2, scale: 1.0 },
@@ -104,25 +121,25 @@ export const CONFIG = {
   // Háttér
   sky: {
     moon: {
-      radius: 4.5,
-      position: { x: 11, y: 8.5, z: -28 },
-      color: 0xf4e8c1,
-      emissive: 0xd9c282,
-      emissiveIntensity: 0.35,
-      floatSpeed: 0.8,
-      floatAmplitude: 0.35,
-      angryColor: 0xb3121b,
-      angryEmissive: 0x6e0a10,
+      radius: 4.5, // sugár
+      position: { x: 18, y: 8, z: -28 }, // pozíció
+      color: 0xf4e8c1, // szín
+      emissive: 0xd9c282, // világítási szín
+      emissiveIntensity: 0.35, // világítás erőssége
+      floatSpeed: 0.8, // lebegés sebessége
+      floatAmplitude: 0.35, // lebegés kilengése
+      angryColor: 0xb3121b, // szín max sebességnél
+      angryEmissive: 0x6e0a10, // világítás max sebességnél
     },
     stars: {
-      count: 600,
-      size: 0.35,
-      spreadX: 120,
-      minY: 1,
-      maxY: 40,
-      minZ: -55,
-      maxZ: -32,
-      parallaxSpeed: 0.4,
+      count: 600, // csillagok darabszáma
+      size: 0.35, // egy csillag mérete
+      spreadX: 120, // szórás az x tengelyen
+      minY: -2, // alsó magasság
+      maxY: 40, // felső magasság
+      minZ: -55, // min mélység
+      maxZ: -32, // max mélység
+      parallaxSpeed: 0.4, // sodródás sebessége
     },
   },
 };
