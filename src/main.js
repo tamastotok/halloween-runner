@@ -1,14 +1,15 @@
-import * as THREE from 'three';
-import { CONFIG } from './config.js';
-import { loadGameAssets } from './loader.js';
-import { createPlayer } from './player.js';
-import { createEnvironment } from './environment.js';
-import { createEnemySpawner } from './spawners/enemy_spawner.js';
-import { createTreatSpawner } from './spawners/treat_spawner.js';
-import { createHUD } from './hud.js';
-import { createShield } from './shield.js';
-import { createSky } from './sky.js';
-import { createGroundMist } from './mist.js';
+import * as THREE from "three";
+import { CONFIG } from "./config.js";
+import { loadGameAssets } from "./loader.js";
+import { createPlayer } from "./player.js";
+import { createEnvironment } from "./environment.js";
+import { createEnemySpawner } from "./spawners/enemy_spawner.js";
+import { createTreatSpawner } from "./spawners/treat_spawner.js";
+import { createHUD } from "./hud.js";
+import { createShield } from "./shield.js";
+import { createSky } from "./sky.js";
+import { createGroundMist } from "./mist.js";
+import { createMenu } from "./menu.js";
 
 async function initGame() {
   const { mainScene, cam, defaultGameSettings } = CONFIG;
@@ -28,14 +29,14 @@ async function initGame() {
   camera.position.set(cam.position.x, cam.position.y, cam.position.z);
   camera.lookAt(cam.lookAt.x, cam.lookAt.y, cam.lookAt.z);
 
-  const canvas = document.querySelector('#game-canvas');
+  const canvas = document.querySelector("#game-canvas");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-  window.addEventListener('resize', () => {
+  window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -52,26 +53,77 @@ async function initGame() {
 
   //HUD Létrehozása
   const hud = createHUD();
-  const gameOverScreen = document.querySelector('#game-over');
-  const restartButton = document.querySelector('#restart-button');
   const shield = createShield(scene, models);
 
-  function restartGame() {
-    window.location.reload();
-  }
-
-  restartButton.addEventListener('click', restartGame);
-
-  // Játék állapota (Ezt kell módosítani ütközéskor)
+  // Játék állapota
   const gameState = {
     score: 0,
     lives: defaultGameSettings.startLives,
     speed: defaultGameSettings.startSpeed,
-    isGameOver: false,
+    status: "MENU",
   };
+
+  function startGame() {
+    gameState.status = "PLAYING";
+    menu.showPlaying();
+    player.enableMovement();
+  }
+
+  function pauseGame() {
+    gameState.status = "PAUSED";
+    menu.showPauseMenu();
+    player.disableMovement();
+  }
+
+  function resumeGame() {
+    gameState.status = "PLAYING";
+    menu.showPlaying();
+    player.enableMovement();
+  }
+
+  function restartGame() {
+    sessionStorage.setItem("autoStart", "true");
+    window.location.reload();
+  }
+
+  function returnToMainMenu() {
+    window.location.reload();
+  }
+
+  const menu = createMenu(
+    startGame,
+    pauseGame,
+    resumeGame,
+    restartGame,
+    returnToMainMenu,
+  );
+
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "Space") {
+        event.preventDefault();
+
+        if (event.repeat) {
+            return;
+        }
+
+        if (gameState.status === "PLAYING") {
+            pauseGame();
+        } else if (gameState.status === "PAUSED") {
+            resumeGame();
+        }
+    }
+});
+
+  if (sessionStorage.getItem("autoStart") === "true") {
+    sessionStorage.removeItem("autoStart");
+    startGame();
+  } else {
+    menu.showMainMenu();
+  }
 
   // Game Loop
   const clock = new THREE.Timer();
+  let gameTime = 0;
   renderer.compile(scene, camera);
 
   function animate() {
@@ -79,21 +131,22 @@ async function initGame() {
 
     clock.update();
     const delta = clock.getDelta();
-    const elapsedTime = clock.getElapsed();
 
-    if (!gameState.isGameOver) {
-      // Pálya gyorsítása idővel (kb 2 percen át gyorsul a max sebességig)
+    if (gameState.status === "PLAYING") {
+      gameTime += delta;
+
+      // Pálya gyorsítása idővel
       if (gameState.speed < defaultGameSettings.maxSpeed) {
         gameState.speed += delta * defaultGameSettings.acceleration;
       }
 
       environment.update(delta, gameState.speed);
-      player.update(delta, elapsedTime);
+      player.update(delta, gameTime);
       enemySpawner.update(delta, gameState.speed);
       treatSpawner.update(
         delta,
         gameState.speed,
-        elapsedTime,
+        gameTime,
         enemySpawner.activeObjects,
       );
       shield.update(delta, gameState.speed, player);
@@ -123,8 +176,8 @@ async function initGame() {
           enemies.splice(i, 1);
 
           if (gameState.lives <= 0) {
-            gameState.isGameOver = true;
-            gameOverScreen.style.display = 'block';
+            gameState.status = "GAME_OVER";
+            menu.showGameOverMenu(gameState.score);
             player.disableMovement();
             break;
           }
@@ -138,15 +191,9 @@ async function initGame() {
       const speedRatio =
         (gameState.speed - defaultGameSettings.startSpeed) /
         (defaultGameSettings.maxSpeed - defaultGameSettings.startSpeed);
-      sky.update(delta, elapsedTime, speedRatio);
+      sky.update(delta, gameTime, speedRatio);
 
-      groundMist.update(delta, elapsedTime, speedRatio);
-
-      // --- TESZTELÉSHEZ ---
-      // Minden 100. frame-en kap egy cukorkát:
-      //if (Math.random() < 0.01) gameState.score += 1;
-      // Szimuláljuk, hogy sérül:
-      //if (Math.random() < 0.001 && gameState.lives > 0) gameState.lives -= 1;
+      groundMist.update(delta, gameTime, speedRatio);
     }
 
     renderer.render(scene, camera);
