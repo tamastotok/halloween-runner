@@ -13,10 +13,10 @@ export function createPlayer(scene, witchModel) {
     }
   });
 
-  // Belső állapot (Ezeket kell majd módosítani a billentyűzet alapján)
+  
   let currentLaneIndex = CONFIG.player.defaultLaneIndex;
   let baseY = CONFIG.player.startY;
-  let canMove = true;
+  let canMove = false;
 
   // Sidescroller kezdő pozíció beállítása a CONFIG alapján
   mesh.position.set(
@@ -69,10 +69,15 @@ export function createPlayer(scene, witchModel) {
     canMove = false;
   }
 
+  function enableMovement() {
+    canMove = true;
+}
+
   return {
     mesh,
     update,
     hitbox,
     disableMovement,
+    enableMovement,
   };
 }

@@ -63,7 +63,7 @@ body {
   margin-right: 10px;
 }
 
-#game-over {
+.menu {
     display: none;
     position: absolute;
     top: 50%;
@@ -77,8 +77,36 @@ body {
     z-index: 10;
 }
 
-#restart-button {
-    margin-top: 20px;
+.menu button {
+    display: block;
+    margin: 20px auto;
+    padding: 10px 25px;
+    width: 200px;
+    font-size: 20px;
+    background-color: orange;
+    color: black;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.menu p {
+    margin-top: 10px;
+    color: white;
+}
+
+.menu button:hover {
+    background-color: #ffcc66;
+}
+
+#main-menu {
+    display: block;
+}
+#pause-button {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
     padding: 10px 25px;
     font-size: 20px;
     background-color: orange;
@@ -86,4 +114,9 @@ body {
     border: none;
     border-radius: 8px;
     cursor: pointer;
+    pointer-events: auto;
+}
+
+#pause-button:hover {
+    background-color: #ffcc66;
 }
