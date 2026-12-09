@@ -1,50 +1,64 @@
-# Halloween Runner - 2.5D Three.js WebGL Projekt
+# Halloween Runner
 
-Ez a dokumentáció a projekt jelenlegi architektúráját és a hátralévő implementációs feladatokat (irányítás, ütközésvizsgálat, játékmenet) foglalja össze. A projekt magja, a környezet és az entitások procedurális generálása (Side-scrolling logika) elkészült.
+Böngészőben futó 2.5D „végtelen futós” játék Three.js-sel. Egy lebegő boszorkányt irányítasz, aki 3 sáv között vált: cukorkákat gyűjt, és kerüli a szörnyeket. A pálya idővel egyre gyorsabb.
 
-## Architektúra és Fájlstruktúra
+## Irányítás
 
-A kód szigorúan szétválasztja a statikus konfigurációt és a dinamikus játékállapotot.
+| Billentyű | Funkció            |
+| --------- | ------------------ |
+| W / ↑     | sáv hátrafelé      |
+| S / ↓     | sáv előre          |
+| Space     | szünet / folytatás |
 
-- **`config.js` (A Központi Agy):** Minden fix beállítás (pálya méretei, sebességhatárok, sávok Z koordinátái, modellek eltolásai) itt található. Ha teszteléshez gyorsítani kell a játékot, vagy át kell állítani egy sáv helyzetét, az ebben a fájlban végrehajtható.
-- **`main.js`:** A belépési pont. Tartalmazza a Three.js inicializálását, a Game Loop-ot (`animate`), és a dinamikusan változó `gameState` objektumot (aktuális pontszám, sebesség, életek).
-- **`environment.js`:** A végtelenített, görgetett talaj és háttér (kerítés) logikája.
-- **`enemy_spawner.js` & `treat_spawner.js`:** Az akadályokat (ellenségek) és a felszedhető tárgyakat (cukorkák) sorsolják a megadott 3 sáv valamelyikére. A cukorka spawner figyeli az ellenségeket, így sosem spawnolnak egymásba.
-- **`player.js`:** A boszorkány (játékos) logikája és pozícionálása.
-- **`hud.js`:** DOM manipuláció a pontszámokhoz és az élet-szívecskékhez.
+## Szabályok
 
----
+- 🍬 Cukorka: +1 pont
+- 💀 Ellenség (múmia, csontváz, zombi): −1 élet
+- 🐱 Varázsmacska: pajzs, amely a következő ütközést elnyeli
+- 0 életnél vége a játéknak
 
-## Hátralévő Feladatok
+## Futtatás
 
-A játékmechanika befejezéséhez az alábbi három logikai lépést kell kidolgozni a meglévő alapokon.
+Szükséges: [Node.js](https://nodejs.org/)
 
-### 1. Játékos Irányítás (Sávos rendszer)
+```bash
+npm install
+npm run dev
+```
 
-A mozgás nem analóg, hanem szigorúan 3 sávos (bináris) rendszerben történik.
+Ezután nyisd meg a terminálban kiírt címet (alapból http://localhost:5173).
 
-- A sávok pontos Z koordinátái a `CONFIG.lanes` tömbben vannak (index: 0, 1, 2).
-- **Feladat (`player.js`):** Eseményfigyelők (Event Listener) bekötése a billentyűzetre (pl. Fel/Le vagy Bal/Jobb nyilak). Gombnyomásra a `currentLaneIndex` értéket kell növelni/csökkenteni (0 és 2 között tartva), és a boszorkány Z pozícióját a `CONFIG.lanes[aktualisIndex]` értékre frissíteni.
+Éles build: `npm run build`, kipróbálás: `npm run preview`.
 
-### 2. Ütközésvizsgálat (Collision Detection)
+## Felépítés
 
-A két spawner folyamatosan frissülő tömböket ad vissza az aktív elemekről: `enemySpawner.activeObjects` és `itemSpawner.activeTreats`.
-Minden legenerált 3D modell (`mesh`) rendelkezik egy egyedi `userData` objektummal, ami tartalmazza a naprakész Hitboxot.
+```
+index.html            vászon, HUD és menük
+public/assets/models  3D-modellek (.glb)
+src/
+  main.js             belépési pont, játékállapot, játékciklus
+  config.js           minden beállítás (sebesség, életek, sávok, színek)
+  loader.js           modellek betöltése
+  player.js           a boszorkány
+  environment.js      fények, talaj, kerítés
+  sky.js              csillagok és hold
+  mist.js             talajköd
+  shield.js           varázsmacska és pajzs
+  hud.js / menu.js    kijelző és menük
+  spawners/           ellenségek és cukorkák
+```
 
-- Egy objektum doboza (Bounding Box): `obj.userData.hitbox` (Ez egy `THREE.Box3` objektum).
-- Típusa: `obj.userData.type` (Értéke: `'enemy'` vagy `'treat'`).
-- **Feladat (`main.js`):** A Game Loop-on belül a boszorkány Hitboxát (ezt is létre kell hozni/frissíteni a `player.js`-ben) össze kell vetni a pályán lévő aktív elemek Hitboxaival.
+A játék beállításai (pl. életek száma, sebesség) a `src/config.js` fájlban módosíthatók.
 
-### 3. Játékállapot és Pontozás (Game State)
+## Technológia
 
-A `main.js`-ben található `state` objektum tartalmazza az eredményjelző adatait.
-
-- **Feladat (`main.js`):** Ütközés esetén a típustól függően módosítani kell a `state`-et:
-  - Ha `type === 'treat'`: `state.score += 1` (majd törölni kell a cukorkát a scene-ből és a tömbből, hogy ne adja hozzá frame-enként).
-  - Ha `type === 'obstacle'`: `state.lives -= 1` (érdemes egy rövid sérthetetlenségi ablakot (iframes) vagy debounce-ot írni, hogy egy ütközés ne vigye le az összes életet egyszerre).
-- A HUD modul ezt a `state` objektumot kapja meg minden frame-ben, és automatikusan frissíti a HTML felületet (pontszám, piros/szürke szívek), ha változást érzékel.
+- [Three.js](https://threejs.org/) 0.187
+- [Vite](https://vite.dev/) 8
 
 ## Linkek
+
+Hostolt verzió:  
+[Halloween-Runner](https://halloween-runner-f0c9c.web.app)
 
 Modellek:  
 [Stylized Halloween Asset Pack](https://www.cgtrader.com/free-3d-models/various/various-models/free-stylized-halloween-asset-pack)
