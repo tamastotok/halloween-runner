@@ -130,7 +130,7 @@ async function initGame() {
     requestAnimationFrame(animate);
 
     clock.update();
-    const delta = clock.getDelta();
+    const delta = Math.min(clock.getDelta(), 0.1);
 
     if (gameState.status === 'PLAYING') {
       gameTime += delta;
