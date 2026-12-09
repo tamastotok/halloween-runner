@@ -1,15 +1,15 @@
-import * as THREE from "three";
-import { CONFIG } from "./config.js";
-import { loadGameAssets } from "./loader.js";
-import { createPlayer } from "./player.js";
-import { createEnvironment } from "./environment.js";
-import { createEnemySpawner } from "./spawners/enemy_spawner.js";
-import { createTreatSpawner } from "./spawners/treat_spawner.js";
-import { createHUD } from "./hud.js";
-import { createShield } from "./shield.js";
-import { createSky } from "./sky.js";
-import { createGroundMist } from "./mist.js";
-import { createMenu } from "./menu.js";
+import * as THREE from 'three';
+import { CONFIG } from './config.js';
+import { loadGameAssets } from './loader.js';
+import { createPlayer } from './player.js';
+import { createEnvironment } from './environment.js';
+import { createEnemySpawner } from './spawners/enemy_spawner.js';
+import { createTreatSpawner } from './spawners/treat_spawner.js';
+import { createHUD } from './hud.js';
+import { createShield } from './shield.js';
+import { createSky } from './sky.js';
+import { createGroundMist } from './mist.js';
+import { createMenu } from './menu.js';
 
 async function initGame() {
   const { mainScene, cam, defaultGameSettings } = CONFIG;
@@ -29,14 +29,14 @@ async function initGame() {
   camera.position.set(cam.position.x, cam.position.y, cam.position.z);
   camera.lookAt(cam.lookAt.x, cam.lookAt.y, cam.lookAt.z);
 
-  const canvas = document.querySelector("#game-canvas");
+  const canvas = document.querySelector('#game-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-  window.addEventListener("resize", () => {
+  window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -60,29 +60,29 @@ async function initGame() {
     score: 0,
     lives: defaultGameSettings.startLives,
     speed: defaultGameSettings.startSpeed,
-    status: "MENU",
+    status: 'MENU',
   };
 
   function startGame() {
-    gameState.status = "PLAYING";
+    gameState.status = 'PLAYING';
     menu.showPlaying();
     player.enableMovement();
   }
 
   function pauseGame() {
-    gameState.status = "PAUSED";
+    gameState.status = 'PAUSED';
     menu.showPauseMenu();
     player.disableMovement();
   }
 
   function resumeGame() {
-    gameState.status = "PLAYING";
+    gameState.status = 'PLAYING';
     menu.showPlaying();
     player.enableMovement();
   }
 
   function restartGame() {
-    sessionStorage.setItem("autoStart", "true");
+    sessionStorage.setItem('autoStart', 'true');
     window.location.reload();
   }
 
@@ -98,24 +98,24 @@ async function initGame() {
     returnToMainMenu,
   );
 
-  window.addEventListener("keydown", (event) => {
-    if (event.code === "Space") {
-        event.preventDefault();
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') {
+      event.preventDefault();
 
-        if (event.repeat) {
-            return;
-        }
+      if (event.repeat) {
+        return;
+      }
 
-        if (gameState.status === "PLAYING") {
-            pauseGame();
-        } else if (gameState.status === "PAUSED") {
-            resumeGame();
-        }
+      if (gameState.status === 'PLAYING') {
+        pauseGame();
+      } else if (gameState.status === 'PAUSED') {
+        resumeGame();
+      }
     }
-});
+  });
 
-  if (sessionStorage.getItem("autoStart") === "true") {
-    sessionStorage.removeItem("autoStart");
+  if (sessionStorage.getItem('autoStart') === 'true') {
+    sessionStorage.removeItem('autoStart');
     startGame();
   } else {
     menu.showMainMenu();
@@ -132,7 +132,7 @@ async function initGame() {
     clock.update();
     const delta = clock.getDelta();
 
-    if (gameState.status === "PLAYING") {
+    if (gameState.status === 'PLAYING') {
       gameTime += delta;
 
       // Pálya gyorsítása idővel
@@ -176,7 +176,7 @@ async function initGame() {
           enemies.splice(i, 1);
 
           if (gameState.lives <= 0) {
-            gameState.status = "GAME_OVER";
+            gameState.status = 'GAME_OVER';
             menu.showGameOverMenu(gameState.score);
             player.disableMovement();
             break;
@@ -193,7 +193,7 @@ async function initGame() {
         (defaultGameSettings.maxSpeed - defaultGameSettings.startSpeed);
       sky.update(delta, gameTime, speedRatio);
 
-      groundMist.update(delta, gameTime, speedRatio);
+      groundMist.update(delta, gameState.speed, speedRatio);
     }
 
     renderer.render(scene, camera);
