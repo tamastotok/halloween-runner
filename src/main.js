@@ -52,7 +52,7 @@ async function initGame() {
   const groundMist = createGroundMist(scene);
 
   //HUD Létrehozása
-  const hud = createHUD();
+  const hud = createHUD(defaultGameSettings.startLives);
   const shield = createShield(scene, models);
 
   // Játék állapota
@@ -193,7 +193,7 @@ async function initGame() {
         (defaultGameSettings.maxSpeed - defaultGameSettings.startSpeed);
       sky.update(delta, gameTime, speedRatio);
 
-      groundMist.update(delta, gameState.speed, speedRatio);
+      groundMist.update(delta, gameTime, speedRatio);
     }
 
     renderer.render(scene, camera);

@@ -1,10 +1,19 @@
-export function createHUD() {
+export function createHUD(maxLives) {
   const scoreDisplay = document.getElementById('score-display');
-  const hearts = [
-    document.getElementById('heart-1'),
-    document.getElementById('heart-2'),
-    document.getElementById('heart-3'),
-  ];
+  const healthBar = document.getElementById('health-bar');
+
+  // Szívek legenerálása a kezdő életek száma alapján (CONFIG.defaultGameSettings.startLives)
+  const hearts = [];
+  healthBar.replaceChildren(); // esetleges régi tartalom törlése
+
+  for (let i = 0; i < maxLives; i++) {
+    const heart = document.createElement('span');
+    heart.className = 'heart';
+    heart.id = `heart-${i + 1}`;
+    heart.textContent = '❤️';
+    healthBar.appendChild(heart);
+    hearts.push(heart);
+  }
 
   let currentScore = -1;
   let currentLives = -1;
