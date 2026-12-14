@@ -130,7 +130,7 @@ async function initGame() {
     requestAnimationFrame(animate);
 
     clock.update();
-    const delta = Math.min(clock.getDelta(), 0.1);
+    const delta = Math.min(clock.getDelta(), 0.1); // két képkocka között eltelt idő
 
     if (gameState.status === 'PLAYING') {
       gameTime += delta;
@@ -150,6 +150,7 @@ async function initGame() {
         enemySpawner.activeObjects,
       );
       shield.update(delta, gameState.speed, player);
+
       // Cukorkagyűjtés
       const candies = treatSpawner.activeTreats;
 
