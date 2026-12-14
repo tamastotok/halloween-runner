@@ -48,7 +48,7 @@ export function createSky(scene) {
   const moonGroup = new THREE.Group();
   const r = moonCfg.radius;
 
-  // Fények fény (sötét, közép, világos)
+  // Fények (sötét, közép, világos)
   const tones = new Uint8Array([110, 180, 255]);
   const gradientMap = new THREE.DataTexture(
     tones,
